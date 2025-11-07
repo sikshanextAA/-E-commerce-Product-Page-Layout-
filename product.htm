@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Product Page</title>
+    <style>
+        /* --- Google Fonts & Global Styles --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --text-color: #333;
+            --light-gray: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f4f4;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        /* --- Main Product Grid Layout --- */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        /* --- Image Gallery --- */
+        .image-gallery {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .thumbnails {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .thumbnails img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .thumbnails img.active, .thumbnails img:hover {
+            border-color: var(--primary-color);
+        }
+
+        /* --- Product Details --- */
+        .product-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            color: #777;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .product-title {
+            font-size: 2.5em;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+
+        .product-price {
+            font-size: 2em;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .product-price .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.7em;
+            margin-left: 10px;
+        }
+
+        .product-description {
+            margin-bottom: 25px;
+        }
+
+        /* --- Options (Color/Size) --- */
+        .product-options .option-group {
+            margin-bottom: 20px;
+        }
+
+        .option-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .option-group .options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .option-item {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-item.active, .option-item:hover {
+            border-color: var(--primary-color);
+            background-color: #e7f3ff;
+        }
+
+        /* --- Quantity Selector --- */
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border-color);
+            background-color: var(--light-gray);
+            cursor: pointer;
+            font-size: 1.5em;
+        }
+        
+        #quantity {
+            width: 60px;
+            height: 40px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            border-left: none;
+            border-right: none;
+            font-size: 1.2em;
+        }
+
+        /* --- Add to Cart Button --- */
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--success-color);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #218838;
+        }
+
+        /* --- Product Info Tabs --- */
+        .product-info-tabs {
+            margin-top: 50px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .tab-button {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 500;
+            color: #777;
+            position: relative;
+        }
+        
+        .tab-button.active {
+            color: var(--primary-color);
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            .product-title {
+                font-size: 2em;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="product-grid">
+            <!-- Image Gallery -->
+            <div class="image-gallery">
+                <div class="main-image">
+                    <img id="mainProductImage" src="https://picsum.photos/id/1025/600/600" alt="Product Image 1">
+                </div>
+                <div class="thumbnails">
+                    <img src="https://picsum.photos/id/1025/100/100" alt="Thumbnail 1" class="active">
+                    <img src="https://picsum.photos/id/1062/100/100" alt="Thumbnail 2">
+                    <img src="https://picsum.photos/id/237/100/100" alt="Thumbnail 3">
+                    <img src="https://picsum.photos/id/160/100/100" alt="Thumbnail 4">
+                </div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="product-details">
+                <p class="product-category">Pet Supplies</p>
+                <h1 class="product-title">Premium Comfort Dog Bed</h1>
+                <div class="product-price">
+                    $79.99 <span class="old-price">$99.99</span>
+                </div>
+                <p class="product-description">
+                    Give your furry friend the gift of ultimate comfort with our premium dog bed. Made from ultra-soft orthopedic foam and a durable, machine-washable cover.
+                </p>
+
+                <div class="product-options">
+                    <div class="option-group">
+                        <label>Size</label>
+                        <div class="options size-options">
+                            <div class="option-item active">S</div>
+                            <div class="option-item">M</div>
+                            <div class="option-item">L</div>
+                            <div class="option-item">XL</div>
+                        </div>
+                    </div>
+                    <div class="option-group">
+                        <label>Color</label>
+                        <div class="options color-options">
+                            <div class="option-item active">Gray</div>
+                            <div class="option-item">Blue</div>
+                            <div class="option-item">Brown</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quantity-selector">
+                    <label style="font-weight: 600; margin-right: 15px;">Quantity</label>
+                    <button class="quantity-btn" id="decreaseQty">-</button>
+                    <input type="text" id="quantity" value="1" readonly>
+                    <button class="quantity-btn" id="increaseQty">+</button>
+                </div>
+
+                <button class="add-to-cart-btn">Add to Cart</button>
+            </div>
+        </div>
+
+        <!-- Product Info Tabs -->
+        <div class="product-info-tabs">
+            <div class="tab-buttons">
+                <button class="tab-button active" data-tab="description">Description</button>
+                <button class="tab-button" data-tab="specs">Specifications</button>
+                <button class="tab-button" data-tab="reviews">Reviews (3)</button>
+            </div>
+            <div id="description" class="tab-content active">
+                <p>Our Premium Comfort Dog Bed is designed to provide unparalleled support and comfort. The orthopedic memory foam base helps relieve joint pain and improve mobility for dogs of all ages. The raised bolsters on all sides provide a sense of security and a comfortable headrest. The cover is easily removable and machine-washable for your convenience.</p>
+            </div>
+            <div id="specs" class="tab-content">
+                <ul>
+                    <li><strong>Filling:</strong> Orthopedic Memory Foam</li>
+                    <li><strong>Cover Material:</strong> Plush Faux Fur, Machine Washable</li>
+                    <li><strong>Base:</strong> Non-slip, water-resistant bottom</li>
+                    <li><strong>Sizes:</strong> Small, Medium, Large, Extra-Large</li>
+                </ul>
+            </div>
+            <div id="reviews" class="tab-content">
+                <p><strong>John D.</strong> - ★★★★★ <br> "My old dog loves this bed! He seems much more comfortable and sleeps through the night now. Highly recommend."</p>
+                <hr style="margin: 15px 0;">
+                <p><strong>Jane S.</strong> - ★★★★★ <br> "Great quality and super soft. It was very easy to clean after a muddy paw incident. Worth every penny."</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Interactive Elements -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Image Gallery ---
+            const mainImage = document.getElementById('mainProductImage');
+            const thumbnails = document.querySelectorAll('.thumbnails img');
+            
+            thumbnails.forEach(thumb => {
+                thumb.addEventListener('click', function() {
+                    // Update main image src
+                    const newSrc = this.src.replace('/100/100', '/600/600');
+                    mainImage.src = newSrc;
+                    
+                    // Update active class
+                    thumbnails.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // --- Quantity Selector ---
+            const decreaseQtyBtn = document.getElementById('decreaseQty');
+            const increaseQtyBtn = document.getElementById('increaseQty');
+            const quantityInput = document.getElementById('quantity');
+
+            decreaseQtyBtn.addEventListener('click', () => {
+                let currentQty = parseInt(quantityInput.value);
+                if (currentQty > 1) {
+                    quantityInput.value = currentQty - 1;
+                }
+            });
+
+            increaseQtyBtn.addEventListener('click', () => {
+                let currentQty = parseInt(quantityInput.value);
+                quantityInput.value = currentQty + 1;
+            });
+
+            // --- Product Option Selector (for Size & Color) ---
+            const optionGroups = document.querySelectorAll('.option-group');
+            optionGroups.forEach(group => {
+                const options = group.querySelectorAll('.option-item');
+                options.forEach(option => {
+                    option.addEventListener('click', function() {
+                        // Remove active class from siblings
+                        options.forEach(opt => opt.classList.remove('active'));
+                        // Add active class to clicked option
+                        this.classList.add('active');
+                    });
+                });
+            });
+
+            // --- Product Info Tabs ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+
+                    // Update button active state
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Update content active state
+                    tabContents.forEach(content => {
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        } else {
+                            content.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
